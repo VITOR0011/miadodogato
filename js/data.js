@@ -38,6 +38,7 @@
     q(1, 5, 'O que significa a notação 5p15.2?', 'Cromossomo 5, braço curto, região 1, banda 5, sub-banda 2', ['15,2 centímetros de DNA', 'Cinco pares de 15 genes', 'O quinto exame, de 15,2 mL'], 'As bandas funcionam como um “endereço” dentro do cromossomo.'),
 
     // ---- 2 · A Síndrome
+    q(2, 2, 'O nome francês “cri-du-chat”, usado para a síndrome, significa:', 'Grito do gato', ['Casa do gato', 'Medo de gato', 'Cuidado com o gato'], 'Cri-du-chat quer dizer “grito do gato”, por causa do choro agudo dos bebês.'),
     q(2, 1, 'Qual cromossomo é afetado na Síndrome do Miado do Gato?', 'Cromossomo 5', ['Cromossomo 21', 'Cromossomo 13', 'Cromossomo X'], 'Falta um pedaço do braço curto do cromossomo 5 (5p−).'),
     q(2, 1, 'De onde vem o nome da síndrome?', 'Do choro agudo do bebê, parecido com um miado', ['De um gene encontrado em gatos', 'Do formato do rosto', 'Do sobrenome do médico'], 'Cri-du-chat significa “grito de gato” em francês.'),
     q(2, 2, 'Quem descreveu a síndrome em 1963?', 'Jérôme Lejeune', ['Gregor Mendel', 'Charles Darwin', 'Rosalind Franklin'], 'Lejeune é o geneticista francês que também ligou a Síndrome de Down ao cromossomo 21.'),

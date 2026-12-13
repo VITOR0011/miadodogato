@@ -37,7 +37,7 @@
             h('a', { class: 'btn primary xl', href: '#/solo' }, st ? 'Continuar jogando' : 'Jogar agora', h('span', { html: MG.icon('play') })),
             h('button', { class: 'btn ghost xl', onclick: () => document.getElementById('fases').scrollIntoView({ behavior: 'smooth' }) }, 'Ver as fases')),
           h('div', { class: 'stats' },
-            stat(n, 'fases'), stat(MG.Q.length + MG.TF.length, 'perguntas e afirmações'), stat(n * 3, 'estrelas para ganhar'))),
+            stat(n, 'fases'), stat(MG.Q.length, 'perguntas'), stat(n * 3, 'estrelas para ganhar'))),
         h('div', { class: 'hero-card' },
           h('div', { class: 'hc-mia', html: MG.miaSVG('happy') }),
           h('div', { html: heroSVG() }),
