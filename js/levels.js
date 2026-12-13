@@ -2,8 +2,7 @@
 (function () {
   const MG = (window.MG = window.MG || {});
   const { h, shuffle, pick, sfx, sleep } = MG;
-  const sala = () => MG.mode === 'sala';
-  const add = (o) => MG.levels.push(Object.assign({ solo: true, sala: true }, o));
+  const add = (o) => MG.levels.push(o);
   const starsBy = (v, a, b) => (v >= a ? 3 : v >= b ? 2 : v > 0 ? 1 : 0);
 
   const pickQ = (levels, minLv) => {
@@ -18,16 +17,15 @@
 
   /* 1 · QUIZ */
   add({
-    id: 'quiz', icon: '⚡', name: 'Quiz Relâmpago', color: '#F5B73B', desc: 'Perguntas que ficam mais difíceis a cada rodada.',
+    id: 'quiz', icon: 'bolt', name: 'Quiz Relâmpago', color: '#F5B73B', desc: 'Perguntas que ficam mais difíceis a cada rodada.',
     rules: ['10 perguntas, da mais fácil à mais difícil.', 'Responder rápido vale mais pontos.', 'Tem 50/50 e +10 segundos (uma vez cada).'],
-    how: ['8 perguntas. Cada pessoa levanta a mão na opção que escolhe.', 'Quem controla o computador clica uma vez para cada mão.', 'Se mais da metade acertar, a sala ganha os pontos.'],
     async run(S) {
-      const qs = pickQ(sala() ? [1, 1, 2, 2, 3, 3, 4, 5] : [1, 1, 2, 2, 3, 3, 4, 4, 5, 5]);
+      const qs = pickQ([1, 1, 2, 2, 3, 3, 4, 4, 5, 5]);
       let ok = 0;
       for (let i = 0; i < qs.length; i++) {
         S.progress(i, qs.length);
         const q = qs[i];
-        const r = await MG.ask(S, { cat: q.cat, lv: q.lv, text: q.q, opts: optsOf(q), secs: sala() ? 0 : 20, life: !sala() });
+        const r = await MG.ask(S, { cat: q.cat, lv: q.lv, text: q.q, opts: optsOf(q), secs: 20, life: true });
         if (r.ok) { ok++; S.good(); S.add(100 + Math.round((r.left || 0) * 5) + Math.min(S.streak, 5) * 10 + (r.pct >= 80 ? 50 : 0)); } else S.bad();
         await S.feedback(r.ok, (r.timeout ? 'O tempo acabou. ' : '') + q.why, i === qs.length - 1 ? 'Ver resultado ▶' : 'Próxima ▶');
       }
@@ -37,19 +35,18 @@
 
   /* 2 · MITO OU VERDADE */
   add({
-    id: 'tf', icon: '🃏', name: 'Mito ou Verdade', color: '#F08FA8', desc: 'Afirmações sobre a síndrome. Cuidado com as pegadinhas!',
+    id: 'tf', icon: 'cards', name: 'Mito ou Verdade', color: '#F08FA8', desc: 'Afirmações sobre a síndrome. Cuidado com as pegadinhas!',
     rules: ['Leia a frase e decida: mito ou verdade.', 'Você tem 3 vidas.', 'Atalhos: ← mito · → verdade.'],
-    how: ['A turma decide junta, sem conversar alto.', '🧍 Em pé = VERDADE · 🪑 Sentados = MITO.', 'Quem controla o computador conta as mãos (ou só revela).'],
     async run(S) {
-      const cards = shuffle(MG.TF).slice(0, sala() ? 8 : 12);
-      if (!sala()) S.setLives(3);
+      const cards = shuffle(MG.TF).slice(0, 12);
+      S.setLives(3);
       let ok = 0, i = 0;
       for (; i < cards.length; i++) {
         S.progress(i, cards.length);
         const c = cards[i];
         const r = await MG.ask(S, { cat: 2, lv: 2, kind: 'tf', text: c.t, opts: [{ t: 'MITO', right: !c.a }, { t: 'VERDADE', right: c.a }] });
         if (r.ok) { ok++; S.good(); S.add(100 + Math.min(S.streak, 5) * 10); } else S.bad();
-        const dead = !r.ok && !sala() && S.hurt();
+        const dead = !r.ok && S.hurt();
         await S.feedback(r.ok, c.why, dead || i === cards.length - 1 ? 'Ver resultado ▶' : 'Próxima ▶', (r.ok ? 'Isso mesmo: ' : 'Na verdade, era ') + (c.a ? 'VERDADE' : 'MITO'));
         if (dead) { i++; break; }
       }
@@ -66,9 +63,8 @@
     }
   }
   add({
-    id: 'sort', icon: '📸', name: 'Cariótipo Express', color: '#B79CFF', desc: 'Organize os pares de cromossomos do maior para o menor.',
+    id: 'sort', icon: 'camera', name: 'Cariótipo Express', color: '#B79CFF', desc: 'Organize os pares de cromossomos do maior para o menor.',
     rules: ['Toque sempre no MAIOR par que sobrou.', 'Acertou? Ele vai para a fila.', '3 rodadas, cada uma com mais pares.'],
-    how: ['A turma grita qual é o maior par.', 'Quem controla clica no par escolhido.', 'Dica: o maior de todos é o par 1.'],
     async run(S) {
       const sizes = [5, 6, 8], times = [40, 50, 60];
       let tot = 0;
@@ -112,9 +108,8 @@
 
   /* 4 · DETETIVE */
   add({
-    id: 'spot', icon: '🔍', name: 'Detetive de Cariótipo', color: '#7FD6C8', desc: 'Ache o par 5 alterado e escreva o diagnóstico.',
+    id: 'spot', icon: 'search', name: 'Detetive de Cariótipo', color: '#7FD6C8', desc: 'Ache o par 5 alterado e escreva o diagnóstico.',
     rules: ['Procure o par 5 com um cromossomo mais curto.', 'Depois escolha como se escreve o cariótipo.', 'Às vezes o cariótipo é normal!'],
-    how: ['A turma aponta para a TV e discute em voz alta.', 'Quem controla clica no par que a sala escolheu.', 'Depois a sala vota no código do cariótipo.'],
     async run(S) {
       const rounds = shuffle([{ f: 0.85 }, { f: 0.65 }, { f: 0.5 }, { f: 0.4 }, null]).map((r) => ({ r, sex: pick(['XX', 'XY']) }));
       let good = 0;
@@ -155,9 +150,8 @@
 
   /* 5 · ORDEM CERTA */
   add({
-    id: 'order', icon: '🧩', name: 'Ordem Certa', color: '#7FB5F5', desc: 'Coloque as etapas na sequência correta.',
+    id: 'order', icon: 'puzzle', name: 'Ordem Certa', color: '#7FB5F5', desc: 'Coloque as etapas na sequência correta.',
     rules: ['Toque nas etapas na ordem em que acontecem.', 'Erro de ordem conta como falha.', '2 sequências.'],
-    how: ['A turma diz em voz alta qual vem primeiro.', 'Quem controla clica na etapa escolhida.', 'Discutam: dá para justificar cada passo?'],
     async run(S) {
       const sets = shuffle(MG.SEQ).slice(0, 2);
       let miss = 0;
@@ -181,9 +175,8 @@
 
   /* 6 · MEMÓRIA */
   add({
-    id: 'memory', icon: '🧠', name: 'Memória Genética', color: '#F5B73B', desc: 'Combine cada termo com o seu significado.',
+    id: 'memory', icon: 'brain', name: 'Memória Genética', color: '#F5B73B', desc: 'Combine cada termo com o seu significado.',
     rules: ['Vire duas cartas por vez.', 'Combine o termo com a definição.', 'Menos jogadas = mais estrelas.'],
-    how: ['Sorteie um aluno (🎲) para escolher as cartas.', 'A turma ajuda a lembrar onde estava cada uma.', 'Menos jogadas = mais estrelas.'],
     async run(S) {
       const pairs = shuffle(MG.MEM).slice(0, 8);
       const cards = shuffle(pairs.flatMap((p, i) => [{ i, t: p[0], term: true }, { i, t: p[1], term: false }]));
@@ -219,9 +212,8 @@
 
   /* 7 · NOMENCLATURA */
   add({
-    id: 'nome', icon: '✍️', name: 'Nomenclatura', color: '#B79CFF', desc: 'Monte o código do cariótipo com as peças.',
+    id: 'nome', icon: 'pen', name: 'Nomenclatura', color: '#B79CFF', desc: 'Monte o código do cariótipo com as peças.',
     rules: ['Leia o caso e monte o código.', 'Exemplo: 46,XY é um menino sem alterações.', 'Use a dica se precisar.'],
-    how: ['A turma dita as peças, uma de cada vez.', 'Quem controla clica nas peças.', 'Todos conferem juntos antes de "Conferir".'],
     async run(S) {
       const star = MG.NOMEN.filter((x) => x.star), rest = shuffle(MG.NOMEN.filter((x) => !x.star));
       const cases = shuffle([...star, ...rest.slice(0, 3)]);
@@ -253,12 +245,11 @@
 
   /* 8 · CHEFÃO */
   add({
-    id: 'boss', icon: '😼', name: 'Chefão: Dr. Gato', color: '#ff6b81', desc: 'Perguntas difíceis. Derrote o Dr. Gato!',
+    id: 'boss', icon: 'cat', name: 'Chefão: Dr. Gato', color: '#ff6b81', desc: 'Perguntas difíceis. Derrote o Dr. Gato!',
     rules: ['Cada acerto tira vida do Dr. Gato.', 'Cada erro tira um coração seu.', 'Tem 3 corações. Boa sorte!'],
-    how: ['A sala inteira enfrenta o Dr. Gato.', 'Votem com a mão: mais da metade acerta, o chefão perde vida.', 'A sala tem 5 corações.'],
     async run(S) {
-      const hp0 = sala() ? 7 : 6; let hp = hp0;
-      S.setLives(sala() ? 5 : 3);
+      const hp0 = 6; let hp = hp0;
+      S.setLives(3);
       const pool = shuffle(MG.Q.filter((q) => q.lv >= 3)).sort((a, b) => a.lv - b.lv);
       let bossEl, hpEl, say;
       let i = 0;
@@ -268,7 +259,7 @@
         const head = h('div', { class: 'boss-top' }, bossEl = h('div', { class: 'boss-img', html: MG.miaSVG(hp < 3 ? 'sad' : 'idle', true) }),
           h('div', { class: 'boss-col' }, say = h('div', { class: 'boss-say' }, i === 1 ? 'Miau-ha-ha! Ninguém passa por mim!' : pick(['Hmm… vamos ver se você sabe essa.', 'Essa é difícil!', 'Eu estudei genética por anos!'])),
             h('div', { class: 'hp-t' }, 'Dr. Gato'), h('div', { class: 'hp' }, hpEl = h('i', { style: { width: (hp / hp0) * 100 + '%' } }))));
-        const r = await MG.ask(S, { cat: q.cat, lv: q.lv, text: q.q, opts: optsOf(q), secs: sala() ? 0 : 25 });
+        const r = await MG.ask(S, { cat: q.cat, lv: q.lv, text: q.q, opts: optsOf(q), secs: 25 });
         // cabeçalho do chefão fica acima da pergunta
         const qc = S.stage.firstChild; S.stage.replaceChildren(head, qc);
         if (r.ok) { hp--; S.good(); S.add(150); hpEl.style.width = (hp / hp0) * 100 + '%'; bossEl.classList.add('hit'); say.textContent = 'AI! Isso doeu!'; sfx.meow(); }

@@ -15,25 +15,45 @@
   }
 
   function home() {
-    const sp = MG.store.get('prog.solo', {}), sl = MG.store.get('prog.sala', {});
-    const cnt = (p) => Object.values(p).reduce((s, x) => s + (x.stars || 0), 0);
-    return h('section', { class: 'screen home' },
-      h('div', { class: 'home-top' }, MG.soundBtn()),
-      h('div', { class: 'home-hero' },
-        h('div', { class: 'hh-txt' },
-          h('div', { class: 'eyebrow' }, 'Biologia · IFBA Campus Irecê'),
-          h('h1', null, 'Miado do ', h('span', { class: 'grad' }, 'Gato')),
-          h('p', { class: 'lead' }, 'Aprenda genética jogando. Monte cariótipos, encontre o cromossomo 5 com deleção e enfrente o Dr. Gato.')),
-        h('div', { class: 'hh-art' }, h('div', { class: 'hh-mia', html: MG.miaSVG('happy') }), h('div', { html: heroSVG() }))),
-      h('div', { class: 'modes' },
-        h('a', { class: 'mode solo', href: '#/solo' }, h('div', { class: 'm-i' }, '🎮'), h('h2', null, 'Jogar sozinho'), h('p', null, '8 fases com quiz, mito ou verdade, cariótipo, detetive e chefão.'),
-          cnt(sp) ? h('span', { class: 'chip' }, '★ ' + cnt(sp) + ' / 24') : h('span', { class: 'chip' }, 'Individual'), h('span', { class: 'go' }, 'Jogar ▶')),
-        h('a', { class: 'mode sala', href: '#/sala' }, h('div', { class: 'm-i' }, '📺'), h('h2', null, 'Modo Apresentador'), h('p', null, 'Para a TV da sala: todos jogam juntos levantando a mão, ficando em pé e falando.'),
-          cnt(sl) ? h('span', { class: 'chip' }, '★ ' + cnt(sl) + ' / 30') : h('span', { class: 'chip' }, 'Turma toda'), h('span', { class: 'go' }, 'Abrir ▶'))),
-      h('div', { class: 'home-foot' },
-        h('button', { class: 'btn ghost sm', onclick: about }, 'Sobre o projeto'),
-        h('button', { class: 'btn ghost sm', onclick: () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen && document.documentElement.requestFullscreen() }, '⛶ Tela cheia')));
+    const P = MG.store.get('prog.solo', {});
+    const st = Object.values(P).reduce((x, y) => x + (y.stars || 0), 0), n = MG.levels.length;
+    const learn = [
+      ['Cromossomos e cariótipo', 'O que são cromossomos, pares e como o cariótipo é montado.'],
+      ['A síndrome 5p−', 'Deleção do braço curto do cromossomo 5 e o choro que lembra um miado.'],
+      ['Deleção e meiose', 'Como o pedaço se perde na divisão celular e por que isso acontece.'],
+      ['Diagnóstico e vida', 'Exames, nomenclatura 46,XX,del(5p) e cuidados ao longo da vida.'],
+    ];
+    return h('div', { class: 'site' },
+      h('nav', { class: 'nav' },
+        h('a', { class: 'logo', href: '#/' }, h('img', { src: 'assets/favicon.svg', alt: '', width: 34, height: 34 }), h('span', null, 'Miado do Gato')),
+        h('div', { class: 'nav-r' }, h('a', { href: '#fases', class: 'nl', onclick: (e) => { e.preventDefault(); document.getElementById('fases').scrollIntoView({ behavior: 'smooth' }); } }, 'Fases'),
+          h('a', { href: '#sobre', class: 'nl', onclick: (e) => { e.preventDefault(); about(); } }, 'Sobre'), MG.soundBtn())),
+      h('section', { class: 'hero' },
+        h('div', { class: 'hero-txt' },
+          h('span', { class: 'badge' }, 'Jogo educativo de Biologia'),
+          h('h1', null, 'Descubra a Síndrome do ', h('span', { class: 'grad' }, 'Miado do Gato')),
+          h('p', { class: 'lead' }, 'Monte cariótipos, encontre o cromossomo 5 com deleção e enfrente o Dr. Gato. Aprenda genética de verdade, jogando.'),
+          h('div', { class: 'hero-cta' },
+            h('a', { class: 'btn primary xl', href: '#/solo' }, st ? 'Continuar jogando' : 'Jogar agora', h('span', { html: MG.icon('play') })),
+            h('button', { class: 'btn ghost xl', onclick: () => document.getElementById('fases').scrollIntoView({ behavior: 'smooth' }) }, 'Ver as fases')),
+          h('div', { class: 'stats' },
+            stat(n, 'fases'), stat(MG.Q.length + MG.TF.length, 'perguntas e afirmações'), stat(n * 3, 'estrelas para ganhar'))),
+        h('div', { class: 'hero-card' },
+          h('div', { class: 'hc-mia', html: MG.miaSVG('happy') }),
+          h('div', { html: heroSVG() }),
+          h('p', { class: 'hc-cap' }, 'A síndrome acontece quando o cromossomo 5 perde a ponta do braço curto (5p).'))),
+      h('section', { class: 'sec', id: 'fases' },
+        h('h2', null, 'Fases do jogo'), h('p', { class: 'sec-d' }, 'Oito desafios diferentes: do quiz ao chefão final.'),
+        h('div', { class: 'feat' }, MG.levels.map((l, i) => h('a', { class: 'fcard', href: '#/solo/' + l.id, style: { '--c': l.color } },
+          h('div', { class: 'lc-ico', html: MG.icon(l.icon) }), h('b', null, l.name), h('span', null, l.desc))))),
+      h('section', { class: 'sec' },
+        h('h2', null, 'O que você vai aprender'),
+        h('div', { class: 'learn' }, learn.map((x, i) => h('div', { class: 'lrn' }, h('span', { class: 'lrn-n' }, i + 1), h('div', null, h('b', null, x[0]), h('p', null, x[1])))))),
+      h('footer', { class: 'footer' },
+        h('div', null, h('b', null, 'Miado do Gato'), h('p', null, 'Trabalho de Biologia · IFBA Campus Irecê')),
+        h('div', { class: 'foot-r' }, h('p', null, 'Ana Beatriz Bastos Martins · Glenda Alecrim de Almeida · Lorrany Nascimento Rocha · Lukayan Neiva Barreto · Vitor da Costa'), h('p', { class: 'dim' }, 'Docente: Marilia Mercia Lima Carvalho Carneiro. Conteúdo educativo; não substitui orientação médica.'))));
   }
+  const stat = (v, l) => h('div', { class: 'stat' }, h('b', null, String(v)), h('span', null, l));
   function about() {
     MG.modal('Sobre', h('div', { class: 'prose' },
       h('p', null, 'Trabalho de Biologia sobre a Síndrome do Miado do Gato (cri-du-chat, 5p−).'),
@@ -44,13 +64,8 @@
 
   function route() {
     const parts = (location.hash || '#/').replace(/^#\/?/, '').split('/').filter(Boolean);
-    let r = parts[0] || '';
-    if (r === 'host' || r === 'apresentador') r = 'sala';
-    if (r === 'solo' || r === 'sala') {
-      MG.setMode(r);
-      return parts[1] ? MG.play(parts[1]) : MG.map();
-    }
-    MG.setMode('solo');
+    const r = parts[0] || '';
+    if (['solo', 'sala', 'host', 'apresentador', 'jogar'].includes(r)) return parts[1] ? MG.play(parts[1]) : MG.map();
     MG.mount(home());
   }
   window.addEventListener('hashchange', route);
