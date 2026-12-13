@@ -207,3 +207,35 @@ kbd{background:#0005;border:1px solid #fff4;border-bottom-width:3px;border-radiu
 .mode .chip{justify-self:start}.mcard{aspect-ratio:1/.6}.hh-mia{left:-3%;top:-16%}
 .qt-l{align-self:center;color:var(--mut);font-weight:800;font-size:.85rem}.ic{width:1.2em;height:1.2em}
 .top-t{font-family:Fredoka,sans-serif;font-size:1.5rem}
+
+/* ===== ajustes para celular ===== */
+.opts>*,.stage>*,.qcard>*{min-width:0}
+.ot{overflow-wrap:anywhere}
+@media(max-width:640px){
+ html{font-size:15.5px}
+ .screen{padding:.7rem .7rem 2rem}
+ .qcard{padding:1rem;border-radius:1.4rem}
+ .opts.n2{gap:.6rem}
+ .tfo{font-size:1.05rem;min-height:4.5rem;padding:.6em .5em;gap:.4em;letter-spacing:0;justify-content:center}
+ .tfo .ltr{width:1.7rem;height:1.7rem}
+ .hud{gap:.5rem}.hud-t{font-size:1rem}.pill{padding:.25em .6em;font-size:.9rem}
+ .hud-r{gap:.3rem}.ibtn{width:2.3rem;height:2.3rem}
+ .fb{padding:.7rem .8rem;gap:.7rem}.fb-mia{width:3rem}
+ .foot{padding-bottom:.4rem}
+ .result{padding:1.2rem .8rem 1.5rem}.res-stars{font-size:3.4rem}.res-act .btn{width:100%}
+ .tray{padding:.6rem;gap:.5rem}.pair svg{width:3.3rem}
+ .slots{grid-template-columns:repeat(auto-fit,minmax(4.2rem,1fr));gap:.4rem}.slot{min-height:7.5rem}.slot-in svg{width:2.6rem}
+ .karyo-wrap{padding:.3rem;overflow-x:auto}.karyo-wrap svg{min-width:0}
+ .built{font-size:1.3rem}.case{font-size:1.1rem}
+ .boss-img{width:5.5rem}.boss-top{gap:.6rem}
+ .mgrid{gap:.4rem}.mf{font-size:.7rem;padding:.2rem}.mf.back.term{font-size:.8rem}
+ .intro-card{padding:1.2rem}.intro h1{font-size:1.7rem}
+ .rank{padding:.9rem}.levels{grid-template-columns:1fr}
+ .hero-cta .btn{flex:1}.stats{gap:1.2rem}
+}
+@media(max-height:560px) and (orientation:landscape){.intro-card{max-height:96vh;overflow:auto}}
+@media(max-width:640px){
+ .slots{grid-template-columns:repeat(auto-fit,minmax(3.1rem,1fr))}.slot{min-height:6rem;padding:.2rem}.slot-in svg{width:2.2rem}.slot-k{font-size:.6rem}
+ .pair{padding:.25rem}.pair svg{width:2.6rem}.tray{min-height:8rem}
+ .oslot{min-height:2.4rem;padding:.3rem .6rem;font-size:.9rem}.otile{font-size:.9rem;padding:.55em .8em}
+}
